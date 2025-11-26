@@ -1,0 +1,49 @@
+name: Random Chroma Key Mixer
+
+on:
+  workflow_dispatch:
+    inputs:
+      top_video_url:
+        description: 'URL for Top Video (Random Chroma Key)'
+        required: true
+        default: 'https://github.com/Emon2358/4949downloader/raw/main/downloads/sm2149860.mp4'
+      bottom_video_url:
+        description: 'URL for Bottom Video (Background)'
+        required: true
+        default: 'https://github.com/Emon2358/4949downloader/raw/main/downloads/sm2149860.mp4'
+      image_url:
+        description: 'URL for Overlay Image (Optional)'
+        required: false
+        default: ''
+
+jobs:
+  process-video:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install opencv-python-headless numpy requests
+
+      - name: Run video processing script
+        env:
+          TOP_VIDEO_URL: ${{ inputs.top_video_url }}
+          BOTTOM_VIDEO_URL: ${{ inputs.bottom_video_url }}
+          IMAGE_URL: ${{ inputs.image_url }}
+        run: python process_video.py
+
+      - name: Upload processed video
+        uses: actions/upload-artifact@v4
+        with:
+          name: mixed-video
+          path: output_video.mp4
+          retention-days: 3
